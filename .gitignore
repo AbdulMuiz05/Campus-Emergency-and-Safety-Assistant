@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.env
+.env.local
+.env.*.local
+.DS_Store
+server/uploads/*
+!server/uploads/.gitkeep
+apps/mobile/.expo/
+apps/mobile/android/
+apps/mobile/ios/
+*.tsbuildinfo
+.vscode/
+.idea/
