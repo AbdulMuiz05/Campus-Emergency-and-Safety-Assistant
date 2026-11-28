@@ -9,4 +9,6 @@ export default defineConfig({
   sourcemap: true,
   splitting: false,
   noExternal: ['@campus/shared'],
+  // Dev-only in-memory fallback; bundling its CJS internals into ESM breaks.
+  external: ['mongodb-memory-server'],
 });

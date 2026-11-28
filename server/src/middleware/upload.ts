@@ -5,7 +5,12 @@ import multer from 'multer';
 import { env } from '../config/env';
 import { ApiError } from '../utils/ApiError';
 
-fs.mkdirSync(env.uploadDir, { recursive: true });
+// Serverless deployment filesystems are read-only; log instead of crashing at import.
+try {
+  fs.mkdirSync(env.uploadDir, { recursive: true });
+} catch (error) {
+  console.error('[upload] Could not prepare upload directory:', (error as Error).message);
+}
 
 const allowedMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 

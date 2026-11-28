@@ -1,13 +1,15 @@
 import http from 'node:http';
-import { createApp } from './app';
+import app from './app';
 import { env } from './config/env';
-import { connectDatabase, disconnectDatabase } from './config/db';
+import { disconnectDatabase, ensureDatabase } from './config/db';
 import { initSocketServer } from './sockets';
 import { startTimerScheduler } from './services/timerScheduler.service';
 
+// Vercel's Express integration invokes the default export instead of a listener.
+export default app;
+
 async function main() {
-  await connectDatabase();
-  const app = createApp();
+  await ensureDatabase();
   const server = http.createServer(app);
   initSocketServer(server);
   const timerInterval = startTimerScheduler();
@@ -38,7 +40,13 @@ async function main() {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
-main().catch((error) => {
-  console.error('[server] Failed to start:', error);
-  process.exit(1);
-});
+if (env.isVercel) {
+  // Serverless: no long-lived listener, Socket.IO or interval. Real-time
+  // clients fall back to polling and timer expiry is swept per request.
+  console.log('[server] Vercel Function mode - persistent sockets and timer interval disabled');
+} else {
+  main().catch((error) => {
+    console.error('[server] Failed to start:', error);
+    process.exit(1);
+  });
+}

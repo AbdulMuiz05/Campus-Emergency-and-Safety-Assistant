@@ -1,3 +1,4 @@
+import os from 'node:os';
 import path from 'node:path';
 import dotenv from 'dotenv';
 
@@ -6,6 +7,7 @@ dotenv.config();
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 const isProduction = nodeEnv === 'production';
 const isTest = nodeEnv === 'test';
+const isVercel = Boolean(process.env.VERCEL);
 
 const port = Number(process.env.PORT ?? 4000);
 const jwtSecret = process.env.JWT_SECRET?.trim() ?? '';
@@ -31,6 +33,7 @@ export const env = {
   nodeEnv,
   isProduction,
   isTest,
+  isVercel,
   port,
   mongoUri: process.env.MONGODB_URI?.trim() ?? '',
   jwtSecret: jwtSecret || 'dev-only-insecure-secret-do-not-use-in-production',
@@ -39,7 +42,7 @@ export const env = {
   clientUrls,
   apiUrl: (process.env.API_URL ?? `http://localhost:${port}`).replace(/\/$/, ''),
   allowedEmailDomains: splitList(process.env.ALLOWED_EMAIL_DOMAINS).map((d) => d.toLowerCase()),
-  uploadDir: path.resolve(process.cwd(), process.env.UPLOAD_DIR ?? 'uploads'),
+  uploadDir: path.resolve(isVercel ? os.tmpdir() : process.cwd(), process.env.UPLOAD_DIR ?? 'uploads'),
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB ?? 10),
   smtp: {
     host: process.env.SMTP_HOST ?? '',

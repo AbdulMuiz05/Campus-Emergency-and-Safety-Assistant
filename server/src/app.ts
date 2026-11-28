@@ -3,9 +3,11 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env';
-import { isDatabaseConnected } from './config/db';
+import { ensureDatabase, isDatabaseConnected } from './config/db';
 import { apiLimiter } from './middleware/rateLimit';
 import { errorHandler, notFound } from './middleware/error';
+import { ApiError } from './utils/ApiError';
+import { maybeRunTimerSweep } from './services/timerScheduler.service';
 import authRoutes from './routes/auth.routes';
 import userRoutes from './routes/user.routes';
 import emergencyRoutes from './routes/emergency.routes';
@@ -31,7 +33,12 @@ function corsOrigin(origin: string | undefined, callback: (err: Error | null, al
   return callback(new Error('Not allowed by CORS'));
 }
 
-export function createApp() {
+export interface CreateAppOptions {
+  /** Serverless runtimes have no boot phase, so each request ensures the DB connection. */
+  awaitDatabase?: boolean;
+}
+
+export function createApp(options: CreateAppOptions = {}) {
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -58,6 +65,20 @@ export function createApp() {
   });
 
   app.use('/api', apiLimiter);
+
+  if (options.awaitDatabase) {
+    app.use(async (_req, _res, next) => {
+      try {
+        await ensureDatabase();
+        maybeRunTimerSweep();
+        next();
+      } catch (error) {
+        console.error('[db] Connection unavailable:', (error as Error).message);
+        next(new ApiError(503, 'The service is temporarily unavailable. Please try again.'));
+      }
+    });
+  }
+
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/emergencies', emergencyRoutes);
@@ -79,3 +100,8 @@ export function createApp() {
 
   return app;
 }
+
+// Vercel's Express integration looks for a default export (app.ts/index.ts).
+// Local development still uses createApp() explicitly from src/index.ts.
+const serverlessApp = createApp({ awaitDatabase: env.isVercel });
+export default serverlessApp;

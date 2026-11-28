@@ -20,5 +20,13 @@ export async function uploadFile(req: Request, res: Response) {
     }
   }
 
+  if (env.isVercel) {
+    await fs.unlink(req.file.path).catch(() => undefined);
+    throw new ApiError(
+      503,
+      'Image uploads are not available on this deployment. Configure the CLOUDINARY_* variables to enable them.',
+    );
+  }
+
   return created(res, { url: `${env.apiUrl}/uploads/${req.file.filename}` }, 'Image uploaded');
 }

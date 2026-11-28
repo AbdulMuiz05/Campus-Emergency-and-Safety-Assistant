@@ -63,6 +63,25 @@ export async function handleExpiredTimers() {
   }
 }
 
+let lastSweepAt = 0;
+let sweepInFlight = false;
+
+/**
+ * Serverless platforms cannot keep an interval alive, so each request may
+ * trigger at most one expiry sweep per minute as a best-effort fallback.
+ */
+export function maybeRunTimerSweep(minIntervalMs = 60_000) {
+  const now = Date.now();
+  if (sweepInFlight || now - lastSweepAt < minIntervalMs) return;
+  lastSweepAt = now;
+  sweepInFlight = true;
+  handleExpiredTimers()
+    .catch((error) => console.error('[timer-scheduler]', (error as Error).message))
+    .finally(() => {
+      sweepInFlight = false;
+    });
+}
+
 export function startTimerScheduler(intervalMs = 30_000) {
   const interval = setInterval(() => {
     handleExpiredTimers().catch((error) =>

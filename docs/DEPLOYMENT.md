@@ -68,6 +68,26 @@ Typical hosts: Render/Railway/Fly.io (build `npm ci && npm run build`, start `np
 - `API_URL` is the public HTTPS origin so uploaded image URLs resolve.
 - Scale with more than one instance only after moving uploads to Cloudinary and sticky sessions for Socket.IO (or a Socket.IO Redis adapter).
 
+### Vercel (serverless)
+
+The API can run as a single Vercel Function. `server/src/index.ts` default-exports the Express app — that is the handler Vercel's Express integration invokes. When `VERCEL` is present in the environment, the persistent path (`http.createServer`, Socket.IO, the `setInterval` scheduler, `server.listen`) is skipped; locally it runs unchanged.
+
+Project settings: Framework preset **Express**, Root Directory **server**, default Build Command (`npm run build` → tsup). No `vercel.json` is required.
+
+Environment: all server variables from section 1, plus:
+
+- `API_URL=https://<project>.vercel.app`
+- `CLIENT_URL` / `ADMIN_URL` = the deployed web origins (exact, comma-separated), otherwise browser CORS requests are rejected.
+- Atlas network access must allow Vercel's egress (or `0.0.0.0/0` if unavoidable).
+
+Serverless behavior:
+
+- **Database:** connected lazily on the first invocation and reused across warm invocations. If Atlas is unreachable, API routes return `503` instead of crashing; `GET /api/health` still answers.
+- **Socket.IO:** unavailable (a function cannot hold a persistent HTTP server). The web client already falls back to polling, so data still refreshes, just without websockets.
+- **Safety timer:** background intervals do not run. Expired timers are swept opportunistically (at most once per minute) on incoming API requests, so expiry may lag until the next request. Use a long-running host or a scheduled ping if minute-accurate expiry is required.
+- **Uploads:** `/tmp` is ephemeral and Vercel does not serve `express.static`, so disk uploads return a clear `503`. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to enable image uploads.
+- **Cold starts:** the first request after idle may be slower while the function boots and connects to MongoDB.
+
 ## 4. Web app
 
 Static build:
