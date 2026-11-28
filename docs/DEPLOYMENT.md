@@ -74,6 +74,8 @@ The API can run as a single Vercel Function. `server/src/index.ts` default-expor
 
 Project settings: Framework preset **Express**, Root Directory **server**, default Build Command (`npm run build` → tsup). No `vercel.json` is required.
 
+Vercel does not run the tsup bundle directly: the Express preset selects a source entry (`src/app.ts`) and transpiles its imports file-by-file. Since the package is ESM, extensionless imports such as `./config/env` are left unchanged and fail at runtime with `ERR_MODULE_NOT_FOUND`. `server/app.js` is therefore the Vercel entrypoint — Vercel prefers a root `app.*` that references `express`, and that file re-exports the compiled, self-contained bundle from `dist/index.js` (which also inlines `@campus/shared`). Keep the default build command so `dist/` exists before the function is packaged, and keep the direct `express` import in `app.js` — it is what makes Vercel select it.
+
 Environment: all server variables from section 1, plus:
 
 - `API_URL=https://<project>.vercel.app`
