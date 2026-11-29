@@ -55,7 +55,7 @@ export async function seedDemoData(options: { reset?: boolean; quiet?: boolean }
 
   const [areena, bilal, fatima, zainab, ali, imran, usman, sana, ayesha, admin] = await User.create([
     {
-      name: 'Areena Malik',
+      name: 'Hamza',
       email: 'student@campus.edu',
       passwordHash: studentHash,
       role: 'student',
@@ -678,7 +678,7 @@ export async function seedDemoData(options: { reset?: boolean; quiet?: boolean }
       user: admin._id,
       type: 'claim',
       title: 'New Lost & Found claim',
-      message: 'Areena Malik submitted a claim for "Black wallet" (LF-014).',
+      message: 'Hamza submitted a claim for "Black wallet" (LF-014).',
       read: false,
     },
   ]);

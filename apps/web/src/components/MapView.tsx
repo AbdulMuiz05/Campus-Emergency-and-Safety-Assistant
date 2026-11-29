@@ -60,6 +60,26 @@ function AutoFit({ locations, user }: { locations: CampusLocation[]; user?: GeoP
   return null;
 }
 
+function AutoResize() {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    let frame = 0;
+    const invalidate = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+    };
+    const observer = new ResizeObserver(invalidate);
+    observer.observe(container);
+    invalidate();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [map]);
+  return null;
+}
+
 export interface MapViewProps {
   locations: CampusLocation[];
   userLocation?: GeoPoint | null;
@@ -79,7 +99,10 @@ export function MapView({ locations, userLocation, selectedId, onSelect, height 
   }, []);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface" style={{ height }}>
+    <div
+      className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-line bg-surface"
+      style={{ height, maxHeight: '70vh' }}
+    >
       <MapContainer
         center={center}
         zoom={DEFAULT_CAMPUS.zoom}
@@ -92,6 +115,7 @@ export function MapView({ locations, userLocation, selectedId, onSelect, height 
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
         <AutoFit locations={locations} user={userLocation} />
+        <AutoResize />
         {userLocation && (
           <Marker position={[userLocation.lat, userLocation.lng]} icon={userIcon}>
             <Popup>

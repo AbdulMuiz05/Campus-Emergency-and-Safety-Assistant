@@ -189,7 +189,7 @@ export function ProfilePage({ backTo = '/home' }: { backTo?: string }) {
                 </span>
               )}
               <div className="pb-1">
-                <h2 className="text-xl font-semibold text-ink">{user.name}</h2>
+                <h2 className="text-xl font-semibold text-ink sm:-translate-y-3">{user.name}</h2>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
                   <Badge tone="info">{ROLE_LABELS[user.role] ?? user.role}</Badge>
                   <span className="inline-flex items-center gap-1">

@@ -21,7 +21,7 @@ describe('cn', () => {
 
 describe('initials', () => {
   it('uses the first two words', () => {
-    expect(initials('Areena Malik')).toBe('AM');
+    expect(initials('Hamza Ali')).toBe('HA');
   });
 
   it('ignores extra whitespace and empty parts', () => {

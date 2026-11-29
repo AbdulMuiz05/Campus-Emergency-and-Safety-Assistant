@@ -75,7 +75,7 @@ export function RegisterPage() {
         <Input
           label="Full name"
           autoComplete="name"
-          placeholder="e.g. Areena Malik"
+          placeholder="e.g. Hamza"
           error={errors.name?.message}
           required
           {...register('name')}
