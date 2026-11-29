@@ -116,7 +116,7 @@ export function AppShell() {
                 <p className="text-[11px] text-muted">CFD Campus</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="ml-auto flex items-center gap-2">
               <NavLink
                 to="/emergency"
                 className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-danger px-3 text-sm font-semibold text-white transition hover:bg-danger-700 lg:hidden"
