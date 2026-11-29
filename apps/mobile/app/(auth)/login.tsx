@@ -6,11 +6,13 @@ import { useAuth } from '../../src/context/AuthContext';
 import { apiErrorMessage } from '../../src/lib/api';
 import { Button, Field, InlineError, Screen, Card } from '../../src/components/ui';
 
-const DEMO = [
-  { label: 'Student', email: 'student@campus.edu', password: 'Student@123' },
-  { label: 'Security', email: 'security@campus.edu', password: 'Security@123' },
-  { label: 'Admin', email: 'admin@campus.edu', password: 'Admin@123' },
-];
+const DEMO_ACCOUNTS = __DEV__
+  ? [
+      { label: 'Student', email: 'student@campus.edu', password: 'Student@123' },
+      { label: 'Security', email: 'security@campus.edu', password: 'Security@123' },
+      { label: 'Admin', email: 'admin@campus.edu', password: 'Admin@123' },
+    ]
+  : [];
 
 export default function LoginScreen() {
   const { login, t } = useAuth();
@@ -80,25 +82,27 @@ export default function LoginScreen() {
           </View>
         </Card>
 
-        <View className="mt-6">
-          <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t('login.demo')}</Text>
-          <Text className="mb-3 text-sm text-muted">{t('login.demoHint')}</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {DEMO.map((account) => (
-              <Pressable
-                key={account.email}
-                onPress={() => {
-                  setEmail(account.email);
-                  setPassword(account.password);
-                }}
-                className="rounded-full border border-line bg-surface px-4 py-2"
-                accessibilityRole="button"
-              >
-                <Text className="text-sm font-medium text-ink">{account.label}</Text>
-              </Pressable>
-            ))}
+        {__DEV__ ? (
+          <View className="mt-6">
+            <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t('login.demo')}</Text>
+            <Text className="mb-3 text-sm text-muted">{t('login.demoHint')}</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {DEMO_ACCOUNTS.map((account) => (
+                <Pressable
+                  key={account.email}
+                  onPress={() => {
+                    setEmail(account.email);
+                    setPassword(account.password);
+                  }}
+                  className="rounded-full border border-line bg-surface px-4 py-2"
+                  accessibilityRole="button"
+                >
+                  <Text className="text-sm font-medium text-ink">{account.label}</Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
-        </View>
+        ) : null}
       </KeyboardAvoidingView>
     </Screen>
   );

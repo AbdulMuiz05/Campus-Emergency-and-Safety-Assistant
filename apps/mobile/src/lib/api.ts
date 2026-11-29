@@ -17,11 +17,25 @@ import type {
 } from '@campus/shared';
 import { clearSession, getToken } from './storage';
 
-export const API_URL: string = (
-  process.env.EXPO_PUBLIC_API_URL ??
-  (Constants.expoConfig?.extra?.apiUrl as string | undefined) ??
-  'http://localhost:4000/api'
-).replace(/\/$/, '');
+const DEV_API_URL = 'http://localhost:4000/api';
+const PRODUCTION_API_URL = 'https://campus-emergency-and-safety-assista.vercel.app/api';
+const LOOPBACK_URL = /^https?:\/\/(?:localhost|127\.0\.0\.1|10\.0\.2\.2)(?::\d+)?(?:\/|$)/i;
+
+function resolveApiUrl(): string {
+  const configured = (
+    process.env.EXPO_PUBLIC_API_URL ??
+    (Constants.expoConfig?.extra?.apiUrl as string | undefined) ??
+    ''
+  )
+    .trim()
+    .replace(/\/$/, '');
+
+  if (__DEV__) return configured || DEV_API_URL;
+  // A release build must never call a loopback/emulator host.
+  return configured && !LOOPBACK_URL.test(configured) ? configured : PRODUCTION_API_URL;
+}
+
+export const API_URL: string = resolveApiUrl();
 
 let onUnauthorized: (() => void) | null = null;
 

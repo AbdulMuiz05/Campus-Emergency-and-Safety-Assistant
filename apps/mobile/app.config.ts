@@ -1,5 +1,8 @@
 import type { ExpoConfig, ConfigContext } from 'expo/config';
 
+const DEV_API_URL = 'http://localhost:4000/api';
+const PRODUCTION_API_URL = 'https://campus-emergency-and-safety-assista.vercel.app/api';
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Campus Safety',
@@ -36,6 +39,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'POST_NOTIFICATIONS',
     ],
     config: {
+      // Empty key keeps the build valid; map tiles stay blank until a key is supplied.
       googleMaps: {
         apiKey: process.env.GOOGLE_MAPS_API_KEY ?? '',
       },
@@ -69,11 +73,28 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         color: '#1F5FAE',
       },
     ],
+    [
+      'expo-build-properties',
+      {
+        android: {
+          // react-native-maps pulls in androidx.work; R8 full mode (SDK 58 / AGP 9)
+          // strips Room's generated constructors and the app crashes before JS starts.
+          extraProguardRules: [
+            '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+            '-keep class * extends androidx.work.InputMerger { <init>(); }',
+          ].join('\n'),
+        },
+      },
+    ],
   ],
   extra: {
-    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000/api',
+    apiUrl:
+      process.env.EXPO_PUBLIC_API_URL ??
+      (process.env.EAS_BUILD === 'true' || process.env.NODE_ENV === 'production'
+        ? PRODUCTION_API_URL
+        : DEV_API_URL),
     eas: {
-      projectId: process.env.EAS_PROJECT_ID,
+      projectId: process.env.EAS_PROJECT_ID ?? 'e6a6a7b6-ec07-4b31-ae96-2ce2ab1a7240',
     },
   },
   experiments: {
