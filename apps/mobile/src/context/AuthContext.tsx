@@ -55,9 +55,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const persist = useCallback(async (nextUser: User, token?: string) => {
-    setUser(nextUser);
-    await saveUser(nextUser);
+    // Persist the token before publishing the user: the route guard redirects
+    // as soon as `user` is set, and the first dashboard request must already
+    // carry the new token or its 401 logs the session straight back out.
     if (token) await saveToken(token);
+    await saveUser(nextUser);
+    setUser(nextUser);
   }, []);
 
   const login = useCallback(
