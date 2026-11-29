@@ -124,7 +124,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-surface shadow-float animate-fade-in rtl:left-0 rtl:right-auto">
+        <div className="fixed inset-x-4 top-[4.5rem] z-40 overflow-hidden rounded-2xl border border-line bg-surface shadow-float animate-fade-in sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[min(22rem,calc(100vw-2rem))] sm:rtl:left-0 sm:rtl:right-auto">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="text-sm font-semibold">Notifications</p>
             {unread > 0 && (

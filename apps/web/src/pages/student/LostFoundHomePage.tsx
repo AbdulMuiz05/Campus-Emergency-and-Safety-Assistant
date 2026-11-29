@@ -128,7 +128,7 @@ export function LostFoundHomePage() {
       <div className="space-y-4">
         <div className="card p-3 sm:p-4">
           <div className="flex flex-col gap-2 lg:flex-row">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
               <Input
                 value={searchInput}
@@ -138,35 +138,40 @@ export function LostFoundHomePage() {
                 aria-label="Search lost and found items"
               />
             </div>
-            <div className="flex gap-2">
-              <Select
-                aria-label="Filter by item type"
-                value={type}
-                onChange={(event) => {
-                  setType(event.target.value as 'all' | 'lost' | 'found');
-                  setPage(1);
-                }}
-                options={[
-                  { value: 'all', label: 'All items' },
-                  { value: 'lost', label: 'Lost items' },
-                  { value: 'found', label: 'Found items' },
-                ]}
-                className="min-w-[130px]"
-              />
-              <Select
-                aria-label="Sort results"
-                value={sort}
-                onChange={(event) => {
-                  setSort(event.target.value);
-                  setPage(1);
-                }}
-                options={SORTS}
-                className="min-w-[150px]"
-              />
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <div className="min-w-0 sm:contents">
+                <Select
+                  aria-label="Filter by item type"
+                  value={type}
+                  onChange={(event) => {
+                    setType(event.target.value as 'all' | 'lost' | 'found');
+                    setPage(1);
+                  }}
+                  options={[
+                    { value: 'all', label: 'All items' },
+                    { value: 'lost', label: 'Lost items' },
+                    { value: 'found', label: 'Found items' },
+                  ]}
+                  className="min-w-0 sm:min-w-[130px]"
+                />
+              </div>
+              <div className="min-w-0 sm:contents">
+                <Select
+                  aria-label="Sort results"
+                  value={sort}
+                  onChange={(event) => {
+                    setSort(event.target.value);
+                    setPage(1);
+                  }}
+                  options={SORTS}
+                  className="min-w-0 sm:min-w-[150px]"
+                />
+              </div>
               <Button
                 variant={showFilters || filtersActive ? 'primary' : 'outline'}
                 onClick={() => setShowFilters((value) => !value)}
                 aria-expanded={showFilters}
+                className="col-span-2 w-full sm:w-auto"
               >
                 Filters{filtersActive ? ' ·' : ''}
               </Button>
@@ -174,7 +179,7 @@ export function LostFoundHomePage() {
           </div>
 
           {showFilters && (
-            <div className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-1 gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
               <Select
                 label="Category"
                 value={category}
@@ -262,14 +267,14 @@ export function LostFoundHomePage() {
           />
         ) : (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {data?.items.map((item) => {
                 const Icon = CATEGORY_ICONS[item.category as keyof typeof CATEGORY_ICONS] ?? Package;
                 return (
                   <Link
                     key={item.id}
                     to={`/lost-found/${item.id}`}
-                    className="card group flex flex-col overflow-hidden transition hover:border-brand-200 hover:shadow-float"
+                    className="card group flex min-w-0 flex-col overflow-hidden transition hover:border-brand-200 hover:shadow-float"
                   >
                     <div className="relative flex h-36 items-center justify-center bg-canvas">
                       {item.images[0] ? (
@@ -290,7 +295,7 @@ export function LostFoundHomePage() {
                     </div>
                     <div className="flex flex-1 flex-col p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <h2 className="text-sm font-semibold text-ink">{item.name}</h2>
+                        <h2 className="min-w-0 break-words text-sm font-semibold text-ink">{item.name}</h2>
                         <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-muted">
                           {LF_CATEGORY_LABELS[item.category] ?? item.category}
                         </span>
