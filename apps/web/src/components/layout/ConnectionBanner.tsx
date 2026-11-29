@@ -4,7 +4,7 @@ import { useRealtime } from '../../context/RealtimeContext';
 
 export function ConnectionBanner() {
   const [online, setOnline] = useState(navigator.onLine);
-  const { connected } = useRealtime();
+  const { connected, degraded } = useRealtime();
 
   useEffect(() => {
     const on = () => setOnline(true);
@@ -18,7 +18,7 @@ export function ConnectionBanner() {
   }, []);
 
   if (online) {
-    if (connected) return null;
+    if (connected || degraded) return null;
     return (
       <div className="border-b border-warning/20 bg-warning-50 px-4 py-1.5 text-center text-xs font-medium text-warning-700" role="status">
         Live updates are reconnecting. You can still refresh this page for the latest status.

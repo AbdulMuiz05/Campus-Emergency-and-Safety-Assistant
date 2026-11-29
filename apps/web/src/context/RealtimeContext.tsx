@@ -8,6 +8,8 @@ type Handler = (...args: unknown[]) => void;
 
 interface RealtimeContextValue {
   connected: boolean;
+  /** Production only: Socket.IO is unavailable, so the UI relies on REST polling. */
+  degraded: boolean;
   subscribe: (event: string, handler: Handler) => () => void;
   socket: Socket | null;
 }
@@ -17,6 +19,7 @@ const RealtimeContext = createContext<RealtimeContextValue | null>(null);
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [connected, setConnected] = useState(false);
+  const [degraded, setDegraded] = useState(false);
   const [socket, setSocket] = useState<Socket | null>(null);
   const handlers = useRef(new Map<string, Set<Handler>>());
 
@@ -25,6 +28,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       disconnectSocket();
       setSocket(null);
       setConnected(false);
+      setDegraded(false);
       return;
     }
     const token = getToken();
@@ -32,11 +36,23 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
     const instance = connectSocket(token);
     setSocket(instance);
+    setDegraded(false);
 
-    const onConnect = () => setConnected(true);
+    const onConnect = () => {
+      setConnected(true);
+      setDegraded(false);
+    };
     const onDisconnect = () => setConnected(false);
+    const onConnectError = () => {
+      setConnected(false);
+      if (import.meta.env.PROD) {
+        setDegraded(true);
+        instance.disconnect();
+      }
+    };
     instance.on('connect', onConnect);
     instance.on('disconnect', onDisconnect);
+    instance.on('connect_error', onConnectError);
     instance.onAny((event: string, ...args: unknown[]) => {
       handlers.current.get(event)?.forEach((handler) => handler(...args));
     });
@@ -45,6 +61,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     return () => {
       instance.off('connect', onConnect);
       instance.off('disconnect', onDisconnect);
+      instance.off('connect_error', onConnectError);
       disconnectSocket();
       setSocket(null);
       setConnected(false);
@@ -60,7 +77,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ connected, subscribe, socket }), [connected, subscribe, socket]);
+  const value = useMemo(
+    () => ({ connected, degraded, subscribe, socket }),
+    [connected, degraded, subscribe, socket],
+  );
   return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>;
 }
 

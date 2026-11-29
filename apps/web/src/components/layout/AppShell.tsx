@@ -36,7 +36,7 @@ const MOBILE_ITEMS = NAV_ITEMS.filter((item) =>
 export function AppShell() {
   const { user, logout } = useAuth();
   const { t } = useSettings();
-  const { connected } = useRealtime();
+  const { connected, degraded } = useRealtime();
   const navigate = useNavigate();
 
   const signOut = async () => {
@@ -121,10 +121,10 @@ export function AppShell() {
             <div className="hidden items-center gap-2 lg:flex">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
                 <span
-                  className={cn('h-1.5 w-1.5 rounded-full', connected ? 'bg-success' : 'bg-warning')}
+                  className={cn('h-1.5 w-1.5 rounded-full', connected ? 'bg-success' : degraded ? 'bg-muted' : 'bg-warning')}
                   aria-hidden
                 />
-                {connected ? 'Live updates on' : 'Live updates reconnecting'}
+                {connected ? 'Live updates on' : degraded ? 'Updates via polling' : 'Live updates reconnecting'}
               </span>
             </div>
             <div className="flex items-center gap-2">

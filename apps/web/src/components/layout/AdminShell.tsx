@@ -41,7 +41,7 @@ const NAV = [
 export function AdminShell() {
   const { user, logout } = useAuth();
   const { t } = useSettings();
-  const { connected } = useRealtime();
+  const { connected, degraded } = useRealtime();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -144,10 +144,10 @@ export function AdminShell() {
               <div className="hidden items-center gap-2 lg:flex">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
                   <span
-                    className={cn('h-1.5 w-1.5 rounded-full', connected ? 'bg-success' : 'bg-warning')}
+                    className={cn('h-1.5 w-1.5 rounded-full', connected ? 'bg-success' : degraded ? 'bg-muted' : 'bg-warning')}
                     aria-hidden
                   />
-                  {connected ? 'Live dispatch updates' : 'Reconnecting for live updates'}
+                  {connected ? 'Live dispatch updates' : degraded ? 'Dispatch updates via polling' : 'Reconnecting for live updates'}
                 </span>
               </div>
               <div className="flex items-center gap-2 lg:hidden">
