@@ -12,7 +12,7 @@ export async function getCurrentLocation(): Promise<LocationResult> {
     const services = await Location.hasServicesEnabledAsync();
     if (!services) {
       return {
-        point: { ...DEFAULT_CAMPUS, label: 'Main Campus (approximate)' },
+        point: { ...DEFAULT_CAMPUS, label: 'CFD Campus (approximate)' },
         precise: false,
         reason: 'Location services are turned off. Using the campus centre.',
       };
@@ -20,7 +20,7 @@ export async function getCurrentLocation(): Promise<LocationResult> {
     const permission = await Location.requestForegroundPermissionsAsync();
     if (permission.status !== 'granted') {
       return {
-        point: { ...DEFAULT_CAMPUS, label: 'Main Campus (approximate)' },
+        point: { ...DEFAULT_CAMPUS, label: 'CFD Campus (approximate)' },
         precise: false,
         reason: 'Location permission was denied. Using the campus centre — you can describe where you are instead.',
       };
@@ -36,7 +36,7 @@ export async function getCurrentLocation(): Promise<LocationResult> {
     };
   } catch {
     return {
-      point: { ...DEFAULT_CAMPUS, label: 'Main Campus (approximate)' },
+      point: { ...DEFAULT_CAMPUS, label: 'CFD Campus (approximate)' },
       precise: false,
       reason: 'Could not get a precise location. Using the campus centre.',
     };

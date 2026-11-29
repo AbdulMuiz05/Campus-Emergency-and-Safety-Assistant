@@ -56,7 +56,7 @@ export function AuthLayout() {
           <div className="lg:hidden">
             <Logo />
           </div>
-          <p className="text-xs text-muted">Main Campus · Islamabad</p>
+          <p className="text-xs text-muted">CFD Campus · Faisalabad</p>
         </header>
         <main className="flex flex-1 items-center justify-center px-5 pb-10 sm:px-8">
           <div className="w-full max-w-md">

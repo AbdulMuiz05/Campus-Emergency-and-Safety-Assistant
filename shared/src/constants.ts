@@ -184,7 +184,7 @@ export const LOCATION_CATEGORY_LABELS: Record<string, string> = Object.fromEntri
 export const DEFAULT_CAMPUS = {
   lat: 31.5204,
   lng: 74.3587,
-  label: 'Main Campus',
+  label: 'CFD Campus',
   zoom: 17,
 };
 

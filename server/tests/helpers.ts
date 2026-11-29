@@ -57,4 +57,4 @@ export async function login(email: string, password: string): Promise<string> {
 
 export const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 
-export const sampleLocation = { lat: 31.5204, lng: 74.3587, label: 'Main Campus' };
+export const sampleLocation = { lat: 31.5204, lng: 74.3587, label: 'CFD Campus' };

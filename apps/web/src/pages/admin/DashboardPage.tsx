@@ -31,7 +31,7 @@ import { EMERGENCY_TYPES, INCIDENT_CATEGORIES, MEDICAL_KINDS } from '@campus/sha
 import { dashboardApi } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
 import { useRealtime } from '../../context/RealtimeContext';
-import { cn, formatDateTime, relativeTime } from '../../lib/utils';
+import { formatDateTime, relativeTime } from '../../lib/utils';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatCard } from '../../components/ui/StatCard';
 import { StatusBadge } from '../../components/ui/Badge';
@@ -106,12 +106,6 @@ export function AdminDashboardPage() {
       <PageHeader
         title="Dispatch overview"
         subtitle="Live status of campus emergencies, medical requests and community reports."
-        actions={
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-muted">
-            <span className={cn('h-1.5 w-1.5 rounded-full', connected ? 'bg-success' : 'bg-warning')} aria-hidden />
-            {connected ? 'Live updates on' : 'Polling updates'}
-          </span>
-        }
       />
 
       <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

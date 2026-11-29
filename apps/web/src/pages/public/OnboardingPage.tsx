@@ -77,7 +77,7 @@ export function OnboardingPage() {
                 <slide.icon className="h-12 w-12" aria-hidden />
               </span>
               <div className="mt-8 flex items-center gap-2 text-xs font-medium text-muted">
-                <MapPin className="h-3.5 w-3.5" aria-hidden /> Main Campus · Islamabad
+                <MapPin className="h-3.5 w-3.5" aria-hidden /> CFD Campus · Faisalabad
               </div>
             </div>
           </div>

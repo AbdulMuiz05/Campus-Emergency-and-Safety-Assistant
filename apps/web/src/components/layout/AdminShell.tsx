@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
-import { useRealtime } from '../../context/RealtimeContext';
 import { cn, initials } from '../../lib/utils';
 import { Logo } from '../brand/Logo';
 import { NotificationBell } from '../NotificationBell';
@@ -41,7 +40,6 @@ const NAV = [
 export function AdminShell() {
   const { user, logout } = useAuth();
   const { t } = useSettings();
-  const { connected, degraded } = useRealtime();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -141,15 +139,6 @@ export function AdminShell() {
               >
                 <Menu className="h-5 w-5" aria-hidden />
               </button>
-              <div className="hidden items-center gap-2 lg:flex">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
-                  <span
-                    className={cn('h-1.5 w-1.5 rounded-full', connected ? 'bg-success' : degraded ? 'bg-muted' : 'bg-warning')}
-                    aria-hidden
-                  />
-                  {connected ? 'Live dispatch updates' : degraded ? 'Dispatch updates via polling' : 'Reconnecting for live updates'}
-                </span>
-              </div>
               <div className="flex items-center gap-2 lg:hidden">
                 <Logo compact to="/admin" />
                 <span className="text-sm font-semibold text-ink">Staff Console</span>

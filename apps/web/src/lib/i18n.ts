@@ -5,7 +5,7 @@ type Dictionary = Record<string, string>;
 const en: Dictionary = {
   'app.name': 'Campus Safety',
   'app.tagline': 'Emergency & Safety Assistant',
-  'app.campus': 'Main Campus',
+  'app.campus': 'CFD Campus',
   'nav.home': 'Home',
   'nav.map': 'Campus Map',
   'nav.alerts': 'Safety Alerts',
@@ -335,7 +335,7 @@ const en: Dictionary = {
 const ur: Dictionary = {
   'app.name': 'کیمپس سیفٹی',
   'app.tagline': 'ایمرجنسی اور حفاظتی معاون',
-  'app.campus': 'مین کیمپس',
+  'app.campus': 'CFD کیمپس',
   'nav.home': 'ہوم',
   'nav.map': 'کیمپس نقشہ',
   'nav.alerts': 'حفاظتی الرٹس',

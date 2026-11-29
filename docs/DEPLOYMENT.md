@@ -85,7 +85,7 @@ Environment: all server variables from section 1, plus:
 Serverless behavior:
 
 - **Database:** connected lazily on the first invocation and reused across warm invocations. If Atlas is unreachable, API routes return `503` instead of crashing; `GET /api/health` still answers.
-- **Socket.IO:** unavailable (a function cannot hold a persistent HTTP server). Production builds of the web client make one connection attempt, then disable reconnection, hide the "reconnecting" banner, and show "Updates via polling"; pages keep refreshing over REST. Local development keeps websocket reconnection (`src/lib/socket.ts`).
+- **Socket.IO:** unavailable (a function cannot hold a persistent HTTP server). Production builds of the web client make one connection attempt, then disable reconnection and hide the "reconnecting" banner; pages keep refreshing over REST. The header does not show a live/polling status indicator. Local development keeps websocket reconnection (`src/lib/socket.ts`).
 - **Safety timer:** background intervals do not run. Expired timers are swept opportunistically (at most once per minute) on incoming API requests, so expiry may lag until the next request. Use a long-running host or a scheduled ping if minute-accurate expiry is required.
 - **Uploads:** `/tmp` is ephemeral and Vercel does not serve `express.static`, so disk uploads return a clear `503`. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to enable image uploads.
 - **Cold starts:** the first request after idle may be slower while the function boots and connects to MongoDB.
