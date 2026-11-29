@@ -101,11 +101,10 @@ VITE_SOCKET_URL=https://api.example.edu \
 npm run build        # → apps/web/dist
 ```
 
-Deploy `dist/` to Vercel, Netlify, Cloudflare Pages or any static host. Required SPA rewrite:
+Deploy `dist/` to Vercel, Netlify, Cloudflare Pages or any static host. SPA rewrites are required so deep links load the app entry:
 
-```
-/*  /index.html  200
-```
+- **Vercel:** `apps/web/vercel.json` is checked in — it rewrites every path except `/api/*` to `/index.html`. Vercel serves existing static files (JS/CSS) before applying rewrites.
+- **Netlify:** add `/*  /index.html  200` to `_redirects` or `netlify.toml`.
 
 Set the same variables in the host's build settings (they are baked in at build time). Serve over HTTPS; camera/geolocation APIs require a secure context.
 
